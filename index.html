@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PETALS — Цветочный магазин</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FFFEF9;
+      --pink: #FF8FAB;
+      --pink-light: #FFD6E0;
+      --green: #2D6A4F;
+      --green-light: #B7E4C7;
+      --peach: #FFB347;
+      --text: #2D2D2D;
+      --text-muted: #7a7a7a;
+      --white: #ffffff;
+      --shadow: 0 8px 40px rgba(45, 106, 79, 0.1);
+      --shadow-pink: 0 8px 30px rgba(255, 143, 171, 0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(255, 254, 249, 0.96);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 20px rgba(45, 106, 79, 0.08);
+    }
+    .nav-logo {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--pink); }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 2px;
+      background: var(--pink);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--pink); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-btn {
+      background: var(--pink);
+      color: var(--white);
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-pink);
+    }
+    .nav-btn:hover {
+      background: var(--green);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(45, 106, 79, 0.3);
+    }
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .burger span {
+      display: block;
+      width: 26px; height: 2.5px;
+      background: var(--green);
+      border-radius: 3px;
+      transition: all 0.35s;
+    }
+    .burger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 254, 249, 0.98);
+      backdrop-filter: blur(16px);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--pink); }
+    .mobile-menu-close {
+      position: absolute;
+      top: 22px; right: 5%;
+      font-size: 1.8rem;
+      color: var(--green);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* ===== SECTION SHARED ===== */
+    section { padding: 100px 5%; }
+    .section-tag {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      color: var(--green);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .section-header { margin-bottom: 56px; }
+    .section-header.center { text-align: center; }
+    .section-header.center .section-subtitle { margin: 0 auto; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-content {}
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink-light);
+      color: var(--pink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 7px 18px;
+      border-radius: 50px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    .hero-tag::before { content: '🌸'; font-size: 1rem; }
+    .hero-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      color: var(--green);
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+    .hero-title em {
+      color: var(--pink);
+      font-style: normal;
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 36px;
+      max-width: 460px;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink);
+      color: var(--white);
+      padding: 15px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.35s;
+      box-shadow: var(--shadow-pink);
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: var(--green);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(45, 106, 79, 0.35);
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--green);
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.35s;
+      border: 2px solid var(--green-light);
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      background: var(--green-light);
+      border-color: var(--green-light);
+      transform: translateY(-3px);
+    }
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      flex-wrap: wrap;
+    }
+    .hero-stat {}
+    .hero-stat-num {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.2rem;
+      color: var(--pink);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Decorative right side */
+    .hero-visual {
+      position: relative;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-circle-main {
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-light) 0%, var(--green-light) 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7rem;
+      box-shadow: 0 20px 60px rgba(255, 143, 171, 0.25);
+      animation: float-main 6s ease-in-out infinite;
+    }
+    @keyframes float-main {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(3deg); }
+    }
+    .deco-blob {
+      position: absolute;
+      border-radius: 50%;
+      animation: float-blob 7s ease-in-out infinite;
+    }
+    .deco-blob-1 {
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, #FFD6E0, #FFB347);
+      top: 40px; right: 20px;
+      font-size: 2.8rem;
+      display: flex; align-items: center; justify-content: center;
+      animation-delay: -1s;
+      box-shadow: 0 8px 25px rgba(255, 179, 71, 0.35);
+    }
+    .deco-blob-2 {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--green-light), #52B788);
+      bottom: 60px; left: 0;
+      font-size: 2.2rem;
+      display: flex; align-items: center; justify-content: center;
+      animation-delay: -2.5s;
+      box-shadow: 0 8px 25px rgba(45, 106, 79, 0.2);
+    }
+    .deco-blob-3 {
+      width: 65px; height: 65px;
+      background: linear-gradient(135deg, #FFD6E0, #FF8FAB);
+      top: 100px; left: 30px;
+      font-size: 1.8rem;
+      display: flex; align-items: center; justify-content: center;
+      animation-delay: -4s;
+      box-shadow: 0 6px 20px rgba(255, 143, 171, 0.3);
+    }
+    .deco-blob-4 {
+      width: 55px; height: 55px;
+      background: linear-gradient(135deg, #B7E4C7, #74C69D);
+      bottom: 100px; right: 10px;
+      font-size: 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      animation-delay: -3s;
+    }
+    @keyframes float-blob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* Floating bg elements */
+    .bg-petals {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .petal {
+      position: absolute;
+      border-radius: 50% 0 50% 0;
+      opacity: 0.15;
+      animation: drift 15s ease-in-out infinite;
+    }
+    .petal-1 { width: 80px; height: 80px; background: var(--pink); top: 15%; left: 8%; animation-delay: 0s; }
+    .petal-2 { width: 50px; height: 50px; background: var(--green); top: 65%; left: 3%; animation-delay: -3s; border-radius: 0 50% 0 50%; }
+    .petal-3 { width: 60px; height: 60px; background: var(--peach); top: 30%; right: 5%; animation-delay: -6s; }
+    .petal-4 { width: 40px; height: 40px; background: var(--green-light); top: 80%; right: 10%; animation-delay: -9s; border-radius: 0 50% 0 50%; }
+    .petal-5 { width: 70px; height: 70px; background: var(--pink-light); top: 5%; right: 25%; animation-delay: -12s; }
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.12; }
+      33% { transform: translateY(-20px) rotate(15deg); opacity: 0.2; }
+      66% { transform: translateY(10px) rotate(-10deg); opacity: 0.15; }
+    }
+
+    /* ===== CATALOG ===== */
+    #catalog { background: linear-gradient(180deg, var(--bg) 0%, #FFF5F8 100%); }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--pink), var(--peach));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 60px rgba(255, 143, 171, 0.2);
+      border-color: var(--pink-light);
+    }
+    .card:hover::before { transform: scaleX(1); }
+    .card-emoji {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+      transition: transform 0.3s;
+    }
+    .card:hover .card-emoji { transform: scale(1.15) rotate(5deg); }
+    .card-badge {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 50px;
+      text-transform: uppercase;
+    }
+    .card-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.65rem;
+      color: var(--green);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--pink);
+    }
+    .card-price span {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    .btn-card {
+      background: var(--pink-light);
+      color: var(--pink);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-card:hover {
+      background: var(--pink);
+      color: var(--white);
+      transform: scale(1.05);
+    }
+
+    /* ===== WHY US ===== */
+    #why {
+      background: var(--bg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    #why-section { padding: 100px 5%; background: var(--bg); }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .why-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.35s;
+      border: 1.5px solid var(--green-light);
+    }
+    .why-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(45, 106, 79, 0.15);
+      border-color: var(--pink-light);
+    }
+    .why-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-light), var(--green-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 20px;
+      transition: transform 0.3s;
+    }
+    .why-card:hover .why-icon { transform: scale(1.1) rotate(10deg); }
+    .why-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3rem;
+      color: var(--green);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .why-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ===== ABOUT ===== */
+    #about { background: linear-gradient(135deg, #F0FBF4 0%, #FFF5F8 100%); }
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .about-visual {
+      position: relative;
+      height: 420px;
+    }
+    .about-circle-main {
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-light), var(--pink-light));
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem;
+      box-shadow: 0 20px 60px rgba(45, 106, 79, 0.2);
+      animation: float-main 7s ease-in-out infinite;
+    }
+    .about-deco {
+      position: absolute;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      animation: float-blob 5s ease-in-out infinite;
+    }
+    .about-deco-1 {
+      width: 85px; height: 85px;
+      background: linear-gradient(135deg, var(--pink-light), #FFD6E0);
+      top: 20px; right: 30px;
+      font-size: 2.2rem;
+      animation-delay: -1s;
+    }
+    .about-deco-2 {
+      width: 70px; height: 70px;
+      background: linear-gradient(135deg, var(--green-light), #74C69D);
+      bottom: 30px; left: 20px;
+      font-size: 1.8rem;
+      animation-delay: -3s;
+    }
+    .about-stats {
+      display: flex;
+      gap: 28px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+    .about-stat {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 20px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-width: 100px;
+    }
+    .about-stat-num {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--pink);
+      font-weight: 700;
+    }
+    .about-stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    .team-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .team-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+      cursor: default;
+    }
+    .team-avatar:hover { transform: scale(1.15); }
+    .team-avatar:nth-child(1) { background: linear-gradient(135deg, #FFD6E0, #FFB347); }
+    .team-avatar:nth-child(2) { background: linear-gradient(135deg, var(--green-light), #52B788); }
+    .team-avatar:nth-child(3) { background: linear-gradient(135deg, #FFD6E0, var(--pink)); }
+    .team-avatar:nth-child(4) { background: linear-gradient(135deg, #FFF3B0, #FFB347); }
+
+    /* ===== DELIVERY ===== */
+    #delivery { background: var(--bg); }
+    .delivery-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .delivery-zones {}
+    .zone-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .zone-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid transparent;
+      transition: all 0.3s;
+    }
+    .zone-item:hover {
+      border-color: var(--pink-light);
+      transform: translateX(6px);
+    }
+    .zone-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .zone-icon { font-size: 1.5rem; }
+    .zone-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .zone-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .zone-price {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--pink);
+    }
+    .delivery-info-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .info-card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all 0.3s;
+    }
+    .info-card:hover { transform: translateY(-4px); }
+    .info-card-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--pink-light), var(--green-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .info-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .info-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== CONTACT ===== */
+    #contact { background: linear-gradient(135deg, #F0FBF4 0%, #FFF5F8 100%); }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 64px;
+      align-items: start;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .contact-info {}
+    .contact-detail {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    .contact-detail-icon {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--pink-light), var(--green-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .contact-detail-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .contact-detail-val {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .contact-socials {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .social-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: var(--shadow);
+    }
+    .social-btn:nth-child(1) { background: linear-gradient(135deg, #FFD6E0, var(--pink)); }
+    .social-btn:nth-child(2) { background: linear-gradient(135deg, var(--green-light), #52B788); }
+    .social-btn:nth-child(3) { background: linear-gradient(135deg, #FFF3B0, var(--peach)); }
+    .social-btn:hover { transform: translateY(-4px) scale(1.1); }
+
+    /* Form */
+    .order-form {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 40px 36px;
+      box-shadow: 0 20px 60px rgba(45, 106, 79, 0.1);
+    }
+    .form-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.8rem;
+      color: var(--green);
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 13px 18px;
+      border: 2px solid var(--green-light);
+      border-radius: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg);
+      transition: all 0.3s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--pink);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(255, 143, 171, 0.1);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--pink), #FF6B8A);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.35s;
+      box-shadow: var(--shadow-pink);
+      margin-top: 8px;
+    }
+    .btn-submit:hover {
+      background: linear-gradient(135deg, var(--green), #1B4332);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px rgba(45, 106, 79, 0.35);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--green);
+      padding: 48px 5% 32px;
+      text-align: center;
+      color: rgba(255,255,255,0.7);
+    }
+    .footer-logo {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .footer-logo span { color: var(--pink-light); }
+    .footer-tagline {
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+      color: rgba(255,255,255,0.6);
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      list-style: none;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .footer-links a {
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--pink-light); }
+    .footer-copy {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 20px;
+      margin-top: 4px;
+    }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      width: 50px; height: 50px;
+      background: var(--pink);
+      color: var(--white);
+      border: none;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-pink);
+      transition: all 0.35s;
+      opacity: 0;
+      transform: translateY(20px);
+      z-index: 500;
+    }
+    .scroll-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .scroll-top:hover {
+      background: var(--green);
+      transform: translateY(-4px);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+      .why-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 5%; }
+      .nav-links, .nav-btn { display: none; }
+      .burger { display: flex; }
+      section { padding: 72px 5%; }
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; padding-top: 20px; }
+      .hero-visual { height: 320px; }
+      .hero-circle-main { width: 240px; height: 240px; font-size: 5rem; }
+      .catalog-grid { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .about-inner { grid-template-columns: 1fr; gap: 40px; }
+      .about-visual { height: 280px; }
+      .about-circle-main { width: 220px; height: 220px; font-size: 4.5rem; }
+      .delivery-inner { grid-template-columns: 1fr; gap: 40px; }
+      .contact-inner { grid-template-columns: 1fr; gap: 40px; }
+      .form-row { grid-template-columns: 1fr; }
+      .hero-stats { gap: 20px; }
+      .order-form { padding: 28px 22px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 2.4rem; }
+      .section-title { font-size: 2rem; }
+      .hero-btns { flex-direction: column; }
+      .btn-primary, .btn-outline { text-align: center; justify-content: center; }
+    }
+
+    /* Animations on scroll */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-in-delay-1 { transition-delay: 0.1s; }
+    .fade-in-delay-2 { transition-delay: 0.2s; }
+    .fade-in-delay-3 { transition-delay: 0.3s; }
+    .fade-in-delay-4 { transition-delay: 0.4s; }
+    .fade-in-delay-5 { transition-delay: 0.5s; }
+    .fade-in-delay-6 { transition-delay: 0.6s; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a class="nav-logo" href="#hero">PETALS<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#catalog">Каталог</a></li>
+    <li><a href="#why-section">О нас</a></li>
+    <li><a href="#about">История</a></li>
+    <li><a href="#delivery">Доставка</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <a class="nav-btn" href="#contact">Заказать</a>
+  <div class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <span class="mobile-menu-close" onclick="toggleMenu()">✕</span>
+  <a href="#catalog" onclick="toggleMenu()">Каталог</a>
+  <a href="#why-section" onclick="toggleMenu()">Почему мы</a>
+  <a href="#about" onclick="toggleMenu()">История</a>
+  <a href="#delivery" onclick="toggleMenu()">Доставка</a>
+  <a href="#contact" onclick="toggleMenu()">Контакты</a>
+  <a href="#contact" onclick="toggleMenu()" style="background:var(--pink);color:#fff;padding:12px 32px;border-radius:50px;">Заказать</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="bg-petals">
+    <div class="petal petal-1"></div>
+    <div class="petal petal-2"></div>
+    <div class="petal petal-3"></div>
+    <div class="petal petal-4"></div>
+    <div class="petal petal-5"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-content fade-in">
+      <div class="hero-tag">Свежие букеты с доставкой</div>
+      <h1 class="hero-title">
+        Цветы, которые<br/><em>говорят за тебя</em>
+      </h1>
+      <p class="hero-desc">
+        Авторские букеты из свежайших цветов. Доставляем радость прямо до двери — нежно, быстро и с любовью. Каждый букет — это маленькая история.
+      </p>
+      <div class="hero-btns">
+        <a href="#catalog" class="btn-primary">🌸 Выбрать букет</a>
+        <a href="#delivery" class="btn-outline">🚀 Быстрая доставка</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">7+</div>
+          <div class="hero-stat-label">лет в бизнесе</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">12k</div>
+          <div class="hero-stat-label">букетов продано</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">2ч</div>
+          <div class="hero-stat-label">доставка</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">98%</div>
+          <div class="hero-stat-label">довольных клиентов</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual fade-in fade-in-delay-2">
+      <div class="hero-circle-main">🌷</div>
+      <div class="deco-blob deco-blob-1">🌼</div>
+      <div class="deco-blob deco-blob-2">🍃</div>
+      <div class="deco-blob deco-blob-3">🌸</div>
+      <div class="deco-blob deco-blob-4">🌿</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATALOG ===== -->
+<section id="catalog">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-header center">
+      <div class="section-tag">Наш каталог</div>
+      <h2 class="section-title fade-in">Букеты для каждого момента</h2>
+      <p class="section-subtitle fade-in fade-in-delay-1">Свежие цветы, собранные с любовью нашими флористами каждое утро</p>
+    </div>
+    <div class="catalog-grid">
+      <div class="card fade-in">
+        <div class="card-badge">Хит</div>
+        <span class="card-emoji">🌹</span>
+        <div class="card-name">Нежность</div>
+        <div class="card-desc">Классический букет из бархатных роз. Идеально для признания в любви и особых поводов.</div>
+        <div class="card-footer">
+          <div class="card-price">3 200 ₽<span>от</span></div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+      <div class="card fade-in fade-in-delay-1">
+        <span class="card-emoji">🌷</span>
+        <div class="card-name">Весна</div>
+        <div class="card-desc">Яркие тюльпаны — воплощение свежести и начала новой истории. Дарите весну круглый год.</div>
+        <div class="card-footer">
+          <div class="card-price">2 400 ₽<span>от</span></div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+      <div class="card fade-in fade-in-delay-2">
+        <div class="card-badge">Премиум</div>
+        <span class="card-emoji">🌸</span>
+        <div class="card-name">Страсть</div>
+        <div class="card-desc">Роскошные пионы с нежным ароматом. Символ процветания и глубокого чувства.</div>
+        <div class="card-footer">
+          <div class="card-price">4 800 ₽<span>от</span></div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+      <div class="card fade-in fade-in-delay-3">
+        <span class="card-emoji">🌻</span>
+        <div class="card-name">Свежесть</div>
+        <div class="card-desc">Полевые цветы, собранные с любовью. Живая и непосредственная красота природы в одном букете.</div>
+        <div class="card-footer">
+          <div class="card-price">1 900 ₽<span>от</span></div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+      <div class="card fade-in fade-in-delay-4">
+        <div class="card-badge">Эксклюзив</div>
+        <span class="card-emoji">🌺</span>
+        <div class="card-name">Роскошь</div>
+        <div class="card-desc">Экзотические орхидеи для тех, кто ценит неповторимость. Элегантность в каждой детали.</div>
+        <div class="card-footer">
+          <div class="card-price">6 500 ₽<span>от</span></div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+      <div class="card fade-in fade-in-delay-5">
+        <div class="card-badge">Сюрприз</div>
+        <span class="card-emoji">🎀</span>
+        <div class="card-name">Сюрприз</div>
+        <div class="card-desc">Доверьтесь нашим флористам! Создадим уникальный сезонный букет специально для вас.</div>
+        <div class="card-footer">
+          <div class="card-price">от 2 000 ₽</div>
+          <button class="btn-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Заказать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY US ===== -->
+<section id="why-section">
+  <div class="section-header center">
+    <div class="section-tag">Наши преимущества</div>
+    <h2 class="section-title fade-in">Почему выбирают нас</h2>
+    <p class="section-subtitle fade-in fade-in-delay-1">Мы делаем всё, чтобы ваши цветы принесли максимум радости</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card fade-in">
+      <div class="why-icon">🚀</div>
+      <div class="why-title">Доставка за 2 часа</div>
+      <div class="why-desc">Ваш букет доедет к получателю в течение двух часов после оформления заказа в любую точку города.</div>
+    </div>
+    <div class="why-card fade-in fade-in-delay-1">
+      <div class="why-icon">🌿</div>
+      <div class="why-title">Свежие цветы ежедневно</div>
+      <div class="why-desc">Каждое утро мы получаем новую партию цветов напрямую от проверенных поставщиков и ферм.</div>
+    </div>
+    <div class="why-card fade-in fade-in-delay-2">
+      <div class="why-icon">✨</div>
+      <div class="why-title">Авторские букеты</div>
+      <div class="why-desc">Наши флористы с душой создают каждый букет — никаких шаблонов, только уникальные композиции.</div>
+    </div>
+    <div class="why-card fade-in fade-in-delay-3">
+      <div class="why-icon">🎁</div>
+      <div class="why-title">Упаковка в подарок</div>
+      <div class="why-desc">Красивая упаковка, атласная лента и открытка с вашим текстом — уже включены в стоимость.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual fade-in">
+      <div class="about-circle-main">🌷</div>
+      <div class="about-deco about-deco-1">🌸</div>
+      <div class="about-deco about-deco-2">🍃</div>
+    </div>
+    <div class="fade-in fade-in-delay-1">
+      <div class="section-tag">О магазине</div>
+      <h2 class="section-title">История любви<br/>к цветам</h2>
+      <p class="section-subtitle" style="margin-bottom:20px;">
+        PETALS появился в 2017 году из маленькой мечты — дарить людям радость через цветы. Наш основатель Анна начала с небольшого стенда на рынке, и сегодня мы команда из 12 профессиональных флористов с собственной мастерской.
+      </p>
+      <p class="section-subtitle" style="margin-bottom:32px;">
+        Мы верим, что каждый цветок — это язык чувств. Наша миссия — помочь вам говорить этим языком красиво, искренне и от всего сердца.
+      </p>
+      <div class="team-row">
+        <div class="team-avatar" title="Анна — основатель">👩</div>
+        <div class="team-avatar" title="Мария — флорист">👩‍🌾</div>
+        <div class="team-avatar" title="Катя — флорист">🧑‍🎨</div>
+        <div class="team-avatar" title="Лена — дизайнер">👩‍💼</div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;font-weight:500;">Наша команда флористов</p>
+      <div class="about-stats">
+        <div class="about-stat">
+          <div class="about-stat-num">7</div>
+          <div class="about-stat-label">лет работы</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">12k+</div>
+          <div class="about-stat-label">букетов создано</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">4k+</div>
+          <div class="about-stat-label">клиентов</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DELIVERY ===== -->
+<section id="delivery">
+  <div class="delivery-inner">
+    <div>
+      <div class="section-tag">Зоны доставки</div>
+      <h2 class="section-title fade-in">Доставляем<br/>с заботой</h2>
+      <p class="section-subtitle fade-in fade-in-delay-1" style="margin-bottom:36px;">Работаем ежедневно с 8:00 до 22:00. Принимаем заказы онлайн и по телефону.</p>
+      <div class="delivery-zones">
+        <ul class="zone-list">
+          <li class="zone-item fade-in">
+            <div class="zone-left">
+              <span class="zone-icon">🟢</span>
+              <div>
+                <div class="zone-name">Центр города</div>
+                <div class="zone-time">Доставка за 1–1.5 часа</div>
+              </div>
+            </div>
+            <div class="zone-price">290 ₽</div>
+          </li>
+          <li class="zone-item fade-in fade-in-delay-1">
+            <div class="zone-left">
+              <span class="zone-icon">🟡</span>
+              <div>
+                <div class="zone-name">В радиусе 10 км</div>
+                <div class="zone-time">Доставка за 1.5–2 часа</div>
+              </div>
+            </div>
+            <div class="zone-price">450 ₽</div>
+          </li>
+          <li class="zone-item fade-in fade-in-delay-2">
+            <div class="zone-left">
+              <span class="zone-icon">🟠</span>
+              <div>
+                <div class="zone-name">До 25 км от центра</div>
+                <div class="zone-time">Доставка за 2–3 часа</div>
+              </div>
+            </div>
+            <div class="zone-price">690 ₽</div>
+          </li>
+          <li class="zone-item fade-in fade-in-delay-3">
+            <div class="zone-left">
+              <span class="zone-icon">🌟</span>
+              <div>
+                <div class="zone-name">При заказе от 5 000 ₽</div>
+                <div class="zone-time">По всему городу</div>
+              </div>
+            </div>
+            <div class="zone-price" style="color:var(--green);">Бесплатно</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="delivery-info-cards">
+      <div style="height:80px;"></div>
+      <div class="info-card fade-in">
+        <div class="info-card-icon">📦</div>
+        <div>
+          <div class="info-card-title">Бережная упаковка</div>
+          <div class="info-card-desc">Каждый букет упакован в эко-крафт или атласную бумагу с влажной губкой для сохранения свежести в дороге.</div>
+        </div>
+      </div>
+      <div class="info-card fade-in fade-in-delay-1">
+        <div class="info-card-icon">📸</div>
+        <div>
+          <div class="info-card-title">Фото до отправки</div>
+          <div class="info-card-desc">Перед доставкой отправим вам фото готового букета в мессенджер. Вы всегда знаете, что получит адресат.</div>
+        </div>
+      </div>
+      <div class="info-card fade-in fade-in-delay-2">
+        <div class="info-card-icon">🔄</div>
+        <div>
+          <div class="info-card-title">Гарантия свежести</div>
+          <div class="info-card-desc">Если цветы завянут в течение 48 часов — заменим букет бесплатно. Мы отвечаем за качество каждого стебля.</div>
+        </div>
+      </div>
+      <div class="info-card fade-in fade-in-delay-3">
+        <div class="info-card-icon">🎵</div>
+        <div>
+          <div class="info-card-title">Анонимная доставка</div>
+          <div class="info-card-desc">Хотите сделать сюрприз? Наш курьер не раскроет, от кого букет. Только ваша подпись на открытке.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="contact-inner">
+    <div>
+      <div class="section-tag">Контакты</div>
+      <h2 class="section-title fade-in">Свяжитесь<br/>с нами</h2>
+      <p class="section-subtitle fade-in fade-in-delay-1" style="margin-bottom:32px;">Мы всегда рады помочь с выбором. Расскажите повод — создадим идеальный букет.</p>
+      <div class="contact-detail fade-in">
+        <div class="contact-detail-icon">📍</div>
+        <div>
+          <div class="contact-detail-title">Адрес мастерской</div>
+          <div class="contact-detail-val">ул. Цветочная, 12, Москва<br/>Пн–Вс: 8:00 — 22:00</div>
+        </div>
+      </div>
+      <div class="contact-detail fade-in fade-in-delay-1">
+        <div class="contact-detail-icon">📞</div>
+        <div>
+          <div class="contact-detail-title">Телефон</div>
+          <div class="contact-detail-val">+7 (495) 123-45-67<br/>Звоните в любое время</div>
+        </div>
+      </div>
+      <div class="contact-detail fade-in fade-in-delay-2">
+        <div class="contact-detail-icon">✉️</div>
+        <div>
+          <div class="contact-detail-title">Email</div>
+          <div class="contact-detail-val">hello@petals-flowers.ru<br/>Отвечаем в течение часа</div>
+        </div>
+      </div>
+      <div class="contact-socials fade-in fade-in-delay-3">
+        <a href="#" class="social-btn">📷</a>
+        <a href="#" class="social-btn">💬</a>
+        <a href="#" class="social-btn">🎵</a>
+      </div>
+    </div>
+    <div class="order-form fade-in fade-in-delay-2">
+      <div class="form-title">🌸 Оформить заказ</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ваше имя *</label>
+          <input type="text" placeholder="Как вас зовут?" />
+        </div>
+        <div class="form-group">
+          <label>Телефон *</label>
+          <input type="tel" placeholder="+7 (___) ___-__-__" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Букет *</label>
+          <select>
+            <option value="">Выберите букет</option>
+            <option>🌹 Нежность — от 3 200 ₽</option>
+            <option>🌷 Весна — от 2 400 ₽</option>
+            <option>🌸 Страсть — от 4 800 ₽</option>
+            <option>🌻 Свежесть — от 1 900 ₽</option>
+            <option>🌺 Роскошь — от 6 500 ₽</option>
+            <option>🎀 Сюрприз — от 2 000 ₽</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Дата доставки *</label>
+          <input type="date" />
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Адрес доставки *</label>
+        <input type="text" placeholder="Улица, дом, квартира, подъезд" />
+      </div>
+      <div class="form-group full">
+        <label>Пожелания и текст открытки</label>
+        <textarea placeholder="Напишите текст для открытки или особые пожелания к букету..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="handleOrder(event)">🌸 Оформить заказ с доставкой</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">PETALS<span>.</span></div>
+  <div class="footer-tagline">Цветы, которые говорят за тебя</div>
+  <ul class="footer-links">
+    <li><a href="#catalog">Каталог</a></li>
+    <li><a href="#why-section">Почему мы</a></li>
+    <li><a href="#about">О магазине</a></li>
+    <li><a href="#delivery">Доставка</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <div class="footer-copy">© 2024 PETALS — Цветочный магазин. Все права защищены. Сделано с любовью 🌸</div>
+</footer>
+
+<!-- Scroll to top -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  const scrollTopBtn = document.getElementById('scrollTop');
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      navbar.classList.add('scrolled');
+      scrollTopBtn.classList.add('visible');
+    } else {
+      navbar.classList.remove('scrolled');
+      scrollTopBtn.classList.remove('visible');
+    }
+  });
+
+  // Burger menu
+  function toggleMenu() {
+    const burger = document.getElementById('burger');
+    const menu = document.getElementById('mobileMenu');
+    burger.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  }
+
+  // Scroll animations
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Form handler
+  function handleOrder(e) {
+    e.preventDefault();
+    const btn = e.target;
+    btn.textContent = '✓ Заявка принята! Мы свяжемся с вами';
+    btn.style.background = 'linear-gradient(135deg, var(--green), #1B4332)';
+    btn.style.pointerEvents = 'none';
+    setTimeout(() => {
+      btn.textContent = '🌸 Оформить заказ с доставкой';
+      btn.style.background = '';
+      btn.style.pointerEvents = '';
+    }, 4000);
+  }
+
+  // Set min date for date input
+  const dateInput = document.querySelector('input[type="date"]');
+  if (dateInput) {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    dateInput.min = `${yyyy}-${mm}-${dd}`;
+  }
+</script>
+</body>
+</html>
